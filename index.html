@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SBNApps Support · Masjid Committee</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#065F46">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27%23065F46%27/%3E%3Cpath d=%27M5 13h14v9h-4v-4a3 3 0 0 0-6 0v4H5zM4 10h16v2H4z%27 fill=%27%23F2B705%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--em9:#064E3B;--em8:#065F46;--em7:#047857;--em6:#059669;--em2:#A7F3D0;--em1:#D1FAE5;--em05:#ECFDF5;
+    --gold:#D89C2B;--gold05:#FDF8EE;--gold1:#F5E6CF;--brown:#8C5A1A;--ink:#111827;--ink2:#374151;--mut:#6B7280;
+    --line:#E5E7EB;--bg:#F4F7F5;--card:#fff;--red:#DC2626;--red05:#FEF2F2;--blue:#2563EB;--blue05:#EFF6FF;--wa:#1FA855}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit}
+  a{color:var(--em7)}
+  .btn{appearance:none;border:1px solid transparent;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
+  .btn.pri{background:var(--em7);color:#fff}.btn.pri:hover{background:var(--em8)}
+  .btn.sec{background:#fff;border-color:var(--line);color:var(--ink2)}.btn.sec:hover{border-color:var(--em6);color:var(--em8)}
+  .btn.wa{background:var(--wa);color:#fff}
+  .btn.gold{background:var(--gold);color:#fff}
+  .btn:disabled{opacity:.55;cursor:default}
+  .btn.sm{padding:5px 10px;font-size:12px;border-radius:8px}
+  /* login */
+  .login{min-height:100%;display:grid;place-items:center;padding:24px;background:radial-gradient(1200px 600px at 10% -10%,#0b7a5a 0,transparent 60%),var(--em9)}
+  .login .box{background:#fff;border-radius:20px;padding:28px;width:min(380px,100%);box-shadow:0 30px 80px rgba(0,0,0,.3)}
+  .login h1{margin:10px 0 2px;font-size:22px}
+  .login label{display:block;font-weight:700;font-size:12px;color:var(--ink2);margin:14px 0 4px}
+  .login input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px}
+  .tile{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#F2B705,#D89C2B);display:grid;place-items:center}
+  .err{color:var(--red);font-size:13px;margin-top:10px;white-space:pre-wrap}
+  /* shell */
+  header.top{position:sticky;top:0;z-index:10;background:var(--em8);color:#fff;display:flex;align-items:center;gap:16px;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
+  header .brand{display:flex;align-items:center;gap:10px;font-weight:800}
+  header .brand .tile{width:30px;height:30px;border-radius:9px}
+  header nav{display:flex;gap:4px;margin-left:12px}
+  header nav button{background:transparent;border:0;color:var(--em2);font-weight:700;padding:7px 12px;border-radius:8px;cursor:pointer}
+  header nav button.on{background:rgba(255,255,255,.14);color:#fff}
+  header .me{margin-left:auto;font-size:12px;color:var(--em2);display:flex;gap:10px;align-items:center}
+  header .me button{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:4px 10px;cursor:pointer}
+  main{padding:16px}
+  .split{display:grid;grid-template-columns:340px minmax(0,1fr);gap:16px;align-items:start}
+  @media (max-width:900px){.split{grid-template-columns:1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px}
+  .chips{display:flex;gap:6px;padding:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-weight:700;font-size:12px;cursor:pointer;color:var(--ink2)}
+  .chip.on{background:var(--em05);border-color:var(--em6);color:var(--em8)}
+  .chip b{font-weight:800;margin-left:4px}
+  .list{max-height:calc(100vh - 190px);overflow:auto}
+  .item{padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;display:grid;gap:3px}
+  .item:hover{background:#FAFCFB}.item.sel{background:var(--em05);box-shadow:inset 3px 0 0 var(--em7)}
+  .item .row1{display:flex;gap:8px;align-items:center}
+  .item .nm{font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item .meta{font-size:12px;color:var(--mut)}
+  .pill{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:800}
+  .pill.new{background:var(--blue05);color:var(--blue)}.pill.prog{background:var(--gold05);color:var(--brown)}.pill.done{background:var(--em05);color:var(--em7)}
+  .pill.late{background:var(--red05);color:var(--red)}.pill.wa{background:#E7F8EE;color:#13803F}
+  .empty{padding:40px 20px;text-align:center;color:var(--mut)}
+  .detail{padding:18px}
+  .dh{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+  .dh h2{margin:0;font-size:20px}
+  .dh .sub{color:var(--mut);font-size:13px}
+  .dh .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .fact{background:var(--bg);border-radius:10px;padding:6px 10px;font-size:12px}
+  .fact b{display:block;font-size:13px}
+  .note{background:var(--gold05);border:1px solid var(--gold1);border-radius:12px;padding:10px 12px;margin-top:12px;white-space:pre-wrap}
+  h3{font-size:14px;margin:20px 0 8px;display:flex;align-items:center;gap:8px}
+  .work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:start}
+  @media (max-width:1200px){.work{grid-template-columns:1fr}}
+  .viewer{position:sticky;top:64px;background:#0f172a;border-radius:14px;overflow:hidden}
+  .viewer .stage{height:min(70vh,620px);overflow:auto;display:grid;place-items:center;cursor:zoom-in}
+  .viewer img{max-width:100%;transform-origin:center;transition:transform .15s}
+  .viewer .bar{display:flex;gap:6px;align-items:center;padding:8px;background:#111827;color:#cbd5e1;font-size:12px}
+  .viewer .bar button{background:#1f2937;color:#e5e7eb;border:0;border-radius:8px;padding:5px 9px;cursor:pointer}
+  .thumbs{display:flex;gap:6px;padding:8px;overflow:auto;background:#111827}
+  .thumbs img{height:54px;border-radius:6px;opacity:.6;cursor:pointer;border:2px solid transparent}
+  .thumbs img.on{opacity:1;border-color:var(--gold)}
+  .wa-photos{border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--mut)}
+  .gridwrap{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:70vh}
+  table.grid{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+  .grid th{position:sticky;top:0;background:var(--em05);color:var(--em8);font-size:11px;font-weight:800;text-align:left;padding:6px;border-bottom:1px solid var(--line);z-index:1}
+  .grid td{border-bottom:1px solid var(--line);padding:0}
+  .grid td.n{color:var(--mut);font-size:11px;text-align:center;width:28px;background:#FAFCFB}
+  .grid input{border:0;padding:7px 6px;width:100%;background:transparent;outline:none}
+  .grid input:focus{background:#FFFBEB;box-shadow:inset 0 0 0 2px var(--gold)}
+  .grid input.bad{background:var(--red05)}
+  .grid .w-name{width:190px}.grid .w-ph{width:118px}.grid .w-area{width:110px}.grid .w-sm{width:70px}.grid .w-fam{width:150px}.grid .w-m{width:56px}
+  .gridtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  .gridtools select,.gridtools input[type=number]{padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+  .hint{font-size:12px;color:var(--mut)}
+  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:92vw}
+  table.tbl{width:100%;border-collapse:collapse}
+  .tbl th{text-align:left;font-size:12px;color:var(--mut);padding:10px 12px;border-bottom:1px solid var(--line);background:#FAFCFB}
+  .tbl td{padding:10px 12px;border-bottom:1px solid var(--line)}
+  .muted{color:var(--mut)}
+  .kpis{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-width:140px}
+  .kpi b{display:block;font-size:22px}
+  .kpi span{font-size:12px;color:var(--mut)}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- ── Login ─────────────────────────────────────────────── -->
+<section class="login" id="login" hidden>
+  <form class="box" id="loginForm">
+    <div class="tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2c-.6 1.6-2 2.6-2 4.2 0 .9.6 1.6 1.4 1.8V9H6.5C6.5 6.5 9 4.6 12 2zm0 0c3 2.6 5.5 4.5 5.5 7H12.6V8c.8-.2 1.4-.9 1.4-1.8C14 4.6 12.6 3.6 12 2zM4 10h16v2H4zM5 13h14v9h-4v-4a3 3 0 0 0-6 0v4H5z"/></svg></div>
+    <h1>SBNApps Support</h1>
+    <div class="muted">Masjid Committee — staff only</div>
+    <label for="em">Email</label>
+    <input id="em" type="email" autocomplete="username" required>
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <div class="err" id="loginErr"></div>
+    <button class="btn pri" style="width:100%;justify-content:center;margin-top:16px;padding:11px">Sign in</button>
+  </form>
+</section>
+
+<!-- ── App ───────────────────────────────────────────────── -->
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand"><span class="tile"><svg width="17" height="17" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2c-.6 1.6-2 2.6-2 4.2 0 .9.6 1.6 1.4 1.8V9H6.5C6.5 6.5 9 4.6 12 2zm0 0c3 2.6 5.5 4.5 5.5 7H12.6V8c.8-.2 1.4-.9 1.4-1.8C14 4.6 12.6 3.6 12 2zM4 10h16v2H4zM5 13h14v9h-4v-4a3 3 0 0 0-6 0v4H5z"/></svg></span>Support</div>
+    <nav><button data-view="inbox" class="on">Registers</button><button data-view="masjids">Masjids</button></nav>
+    <div class="me"><span id="meName"></span><button id="refresh" title="Refresh">↻</button><button id="logout">Sign out</button></div>
+  </header>
+  <main>
+    <div id="vInbox" class="split">
+      <div class="panel">
+        <div class="chips" id="chips"></div>
+        <div class="list" id="list"></div>
+      </div>
+      <div class="panel" id="detail"><div class="empty">Pick a register on the left.</div></div>
+    </div>
+    <div id="vMasjids" hidden></div>
+  </main>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+const SB = 'https://ryolwbifazhxyzmkuala.supabase.co';
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ5b2x3YmlmYXpoeHl6bWt1YWxhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1OTkzMjEsImV4cCI6MjA4OTE3NTMyMX0.D7ND55aI6nodLOVZFBEu8z7jhIR1lWydG0uLKc48JKw';
+const db = supabase.createClient(SB, KEY);
+const $ = s => document.querySelector(s);
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const phoneKey = p => { const d = String(p||'').replace(/\D/g,''); return d.length > 10 ? d.slice(-10) : d; };
+const waLink = (p, text) => { const d = phoneKey(p); return d.length === 10 ? `https://wa.me/91${d}?text=${encodeURIComponent(text)}` : null; };
+const ago = t => { const h = (Date.now() - new Date(t)) / 36e5; return h < 1 ? `${Math.max(1, Math.round(h*60))} min ago` : h < 24 ? `${Math.round(h)} h ago` : `${Math.round(h/24)} d ago`; };
+const fmtDate = t => new Date(t).toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
+function toast(msg, ms = 3200){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => t.hidden = true, ms); }
+
+let REQ = [], FILTER = 'new', SEL = null, PHOTOS = [], PIDX = 0, ZOOM = 1, ROT = 0;
+
+// ── Auth ───────────────────────────────────────────────
+async function boot(){
+  const { data: { session } } = await db.auth.getSession();
+  if (!session){ $('#login').hidden = false; $('#app').hidden = true; return; }
+  const { data: ok, error } = await db.rpc('is_staff');
+  if (error || !ok){
+    $('#login').hidden = false; $('#app').hidden = true;
+    $('#loginErr').textContent = error
+      ? 'Run sql/support_dashboard.sql in Supabase first.\n' + error.message
+      : `${session.user.email} is not on the staff list.\nIn Supabase SQL Editor run:\ninsert into staff (user_id, name) values ('${session.user.id}', 'Name');`;
+    await db.auth.signOut();
+    return;
+  }
+  $('#login').hidden = true; $('#app').hidden = false;
+  $('#meName').textContent = session.user.email;
+  await loadRequests();
+}
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault(); $('#loginErr').textContent = '';
+  const { error } = await db.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value });
+  if (error){ $('#loginErr').textContent = error.message; return; }
+  boot();
+};
+$('#logout').onclick = async () => { await db.auth.signOut(); location.reload(); };
+$('#refresh').onclick = () => (view === 'inbox' ? loadRequests(true) : loadMasjids());
+
+// ── Views ──────────────────────────────────────────────
+let view = 'inbox';
+document.querySelectorAll('header nav button').forEach(b => b.onclick = () => {
+  view = b.dataset.view;
+  document.querySelectorAll('header nav button').forEach(x => x.classList.toggle('on', x === b));
+  $('#vInbox').hidden = view !== 'inbox'; $('#vMasjids').hidden = view !== 'masjids';
+  if (view === 'masjids') loadMasjids();
+});
+
+// ── Inbox ──────────────────────────────────────────────
+async function loadRequests(keep){
+  const { data, error } = await db.rpc('staff_requests');
+  if (error){ toast(error.message, 6000); return; }
+  REQ = data || [];
+  renderChips(); renderList();
+  if (keep && SEL){ const r = REQ.find(x => x.id === SEL.id); if (r) openReq(r, true); }
+}
+const late = r => r.status !== 'done' && (Date.now() - new Date(r.created_at)) > 2 * 864e5;
+function renderChips(){
+  const n = s => REQ.filter(r => s === 'all' || r.status === s).length;
+  const defs = [['new','New'],['in_progress','Being set up'],['done','Done'],['all','All']];
+  $('#chips').innerHTML = defs.map(([k, l]) => `<button class="chip ${FILTER===k?'on':''}" data-f="${k}">${l}<b>${n(k)}</b></button>`).join('')
+    + (REQ.some(late) ? `<span class="pill late" style="margin-left:auto">${REQ.filter(late).length} waiting &gt; 2 days</span>` : '');
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => { FILTER = c.dataset.f; renderChips(); renderList(); });
+}
+function statusPill(s){ return s === 'new' ? '<span class="pill new">New</span>' : s === 'in_progress' ? '<span class="pill prog">Being set up</span>' : '<span class="pill done">Done</span>'; }
+function renderList(){
+  const rows = REQ.filter(r => FILTER === 'all' || r.status === FILTER);
+  if (!rows.length){ $('#list').innerHTML = `<div class="empty">Nothing here.</div>`; return; }
+  $('#list').innerHTML = rows.map(r => `
+    <div class="item ${SEL && SEL.id===r.id ? 'sel':''}" data-id="${r.id}">
+      <div class="row1"><span class="nm">${esc(r.masjid_name)}</span>${late(r) ? '<span class="pill late">Late</span>' : ''}${statusPill(r.status)}</div>
+      <div class="meta">${r.channel === 'whatsapp' ? '<span class="pill wa">WhatsApp</span>' : `${(r.photos||[]).length} photos`} · ${ago(r.created_at)} · ${r.members_now} members now</div>
+    </div>`).join('');
+  document.querySelectorAll('.item').forEach(el => el.onclick = () => openReq(REQ.find(r => r.id === el.dataset.id)));
+}
+
+async function openReq(r, keepGrid){
+  SEL = r; renderList();
+  const contact = r.contact || r.masjid_phone;
+  const waReply = waLink(contact, `Assalamu alaikum. This is SBNApps support about the ${r.masjid_name} register in the Masjid Committee app. `);
+  const waDone = waLink(contact, `Assalamu alaikum. Your register for ${r.masjid_name} is ready in the Masjid Committee app — ${r.members_added || 0} households added. Please check the Members screen and tell us if anything needs correcting. JazakAllah khair.`);
+  const gridHtml = keepGrid && $('#grid') ? null : gridMarkup();
+  $('#detail').innerHTML = `
+    <div class="detail">
+      <div class="dh">
+        <div>
+          <h2>${esc(r.masjid_name)}</h2>
+          <div class="sub">${r.channel === 'whatsapp' ? 'Sent on WhatsApp' : `${(r.photos||[]).length} photos uploaded`} · ${fmtDate(r.created_at)} (${ago(r.created_at)})</div>
+        </div>
+        <div class="acts">
+          ${statusPill(r.status)}
+          ${waReply ? `<a class="btn sec sm" target="_blank" rel="noopener" href="${waReply}">💬 Reply on WhatsApp</a>` : ''}
+          ${r.status === 'new' ? `<button class="btn gold sm" id="bStart">Start</button>` : ''}
+          ${r.status !== 'done' ? `<button class="btn pri sm" id="bDone">Mark done</button>` : (waDone ? `<a class="btn wa sm" target="_blank" rel="noopener" href="${waDone}">Send "ready" on WhatsApp</a>` : '')}
+          ${r.status === 'done' ? `<button class="btn sec sm" id="bReopen">Reopen</button>` : ''}
+        </div>
+      </div>
+      <div class="facts">
+        <div class="fact"><span class="muted">Committee login</span><b>${esc(r.committee_email || '—')}</b></div>
+        <div class="fact"><span class="muted">Masjid phone</span><b>${esc(r.masjid_phone || '—')}</b></div>
+        <div class="fact"><span class="muted">WhatsApp given</span><b>${esc(r.contact || '—')}</b></div>
+        <div class="fact"><span class="muted">Households now</span><b>${r.members_now}</b></div>
+        <div class="fact"><span class="muted">Added by support</span><b>${r.members_added || 0}</b></div>
+        ${r.updated_at ? `<div class="fact"><span class="muted">Last change</span><b>${fmtDate(r.updated_at)}</b></div>` : ''}
+      </div>
+      ${r.note ? `<div class="note"><b>Note from the committee:</b>\n${esc(r.note)}</div>` : ''}
+      <div class="work" style="margin-top:16px">
+        <div id="photoCol"></div>
+        <div>
+          <h3>Type in the households</h3>
+          <div class="gridtools">
+            <label class="hint">Year <select id="year">${[0,1,2,3].map(i => { const y = new Date().getFullYear() - i; return `<option>${y}</option>`; }).join('')}</select></label>
+            <button class="btn sec sm" id="addRows">+ 10 rows</button>
+            <label class="btn sec sm" style="cursor:pointer">⬆ Excel / CSV<input type="file" id="xls" accept=".xlsx,.xls,.csv" hidden></label>
+            <button class="btn sec sm" id="clearGrid">Clear</button>
+            <span class="hint" style="margin-left:auto" id="gridCount"></span>
+            <button class="btn pri" id="save">Save to ${esc(r.masjid_name)}</button>
+          </div>
+          <div class="gridwrap"><table class="grid" id="grid"></table></div>
+          <p class="hint">Amount under a month = paid that month. Family = other adult men, separated by commas. Tip: copy cells from Excel/Sheets and paste into the first name cell. Households already in the app (same mobile) are matched, not added twice.</p>
+        </div>
+      </div>
+    </div>`;
+  if (gridHtml !== null) $('#grid').innerHTML = gridHtml; else $('#grid').innerHTML = gridMarkup(readGrid());
+  wireGrid();
+  const s = $('#bStart'); if (s) s.onclick = () => setStatus('in_progress');
+  const d = $('#bDone'); if (d) d.onclick = () => { if (confirm(`Mark ${r.masjid_name} done? The committee will see "Your register is set up — ${r.members_added || 0} households added".`)) setStatus('done'); };
+  const ro = $('#bReopen'); if (ro) ro.onclick = () => setStatus('in_progress');
+  $('#year').onchange = () => {};
+  await showPhotos(r);
+}
+
+async function setStatus(st){
+  const { error } = await db.from('register_requests').update({ status: st }).eq('id', SEL.id);
+  if (error){ toast(error.message, 6000); return; }
+  toast(st === 'done' ? 'Marked done — the committee now sees “set up”. Send them the WhatsApp message.' : st === 'in_progress' ? 'Started — the committee sees “Being set up”.' : 'Updated');
+  if (st === 'done') FILTER = 'done';
+  await loadRequests(true);
+}
+
+// ── Photos ─────────────────────────────────────────────
+async function showPhotos(r){
+  const col = $('#photoCol');
+  if (r.channel === 'whatsapp' || !(r.photos || []).length){
+    const link = waLink(r.contact || r.masjid_phone, `Assalamu alaikum, about the ${r.masjid_name} register: `);
+    col.innerHTML = `<h3>Register photos</h3><div class="wa-photos">📱 The photos were sent on <b>WhatsApp</b> to the support number.<br>Open that chat on your phone or WhatsApp Web next to this page.${link ? `<br><br><a class="btn wa sm" target="_blank" rel="noopener" href="${link}">Open their chat</a>` : ''}</div>`;
+    return;
+  }
+  col.innerHTML = `<h3>Register photos <span class="hint">${r.photos.length}</span></h3><div class="viewer"><div class="stage" id="stage"><span class="hint" style="color:#94a3b8">Loading photos…</span></div>
+    <div class="bar"><button id="zIn">＋</button><button id="zOut">－</button><button id="rot">⟳</button><span id="pLabel" style="margin-left:auto"></span><a id="pOpen" target="_blank" rel="noopener" style="color:#93c5fd">Open full</a></div>
+    <div class="thumbs" id="thumbs"></div></div>`;
+  const { data, error } = await db.storage.from('register-uploads').createSignedUrls(r.photos, 3600);
+  if (error){ $('#stage').innerHTML = `<span style="color:#fca5a5">${esc(error.message)}</span>`; return; }
+  PHOTOS = data.map(x => x.signedUrl); PIDX = 0; ZOOM = 1; ROT = 0;
+  $('#thumbs').innerHTML = PHOTOS.map((u, i) => `<img src="${esc(u)}" data-i="${i}" alt="Page ${i+1}">`).join('');
+  document.querySelectorAll('#thumbs img').forEach(im => im.onclick = () => { PIDX = +im.dataset.i; ZOOM = 1; ROT = 0; drawPhoto(); });
+  $('#zIn').onclick = () => { ZOOM = Math.min(4, ZOOM + .4); drawPhoto(); };
+  $('#zOut').onclick = () => { ZOOM = Math.max(1, ZOOM - .4); drawPhoto(); };
+  $('#rot').onclick = () => { ROT = (ROT + 90) % 360; drawPhoto(); };
+  drawPhoto();
+}
+function drawPhoto(){
+  const u = PHOTOS[PIDX]; if (!u) return;
+  $('#stage').innerHTML = `<img src="${esc(u)}" alt="Register page ${PIDX+1}" style="transform:scale(${ZOOM}) rotate(${ROT}deg)">`;
+  $('#stage img').onclick = () => { ZOOM = ZOOM >= 2.6 ? 1 : ZOOM + .8; drawPhoto(); };
+  $('#pLabel').textContent = `Page ${PIDX+1} of ${PHOTOS.length}`; $('#pOpen').href = u;
+  document.querySelectorAll('#thumbs img').forEach(im => im.classList.toggle('on', +im.dataset.i === PIDX));
+}
+
+// ── Entry grid ─────────────────────────────────────────
+const COLS = [['name','Name with parentage *','w-name'],['phone','Mobile','w-ph'],['area','Area','w-area'],['monthly','Monthly ₹','w-sm'],['since','Since','w-sm'],['family','Family (comma)','w-fam'], ...MONTHS.map((m, i) => [`m${i+1}`, m, 'w-m'])];
+function gridMarkup(rows = []){
+  const n = Math.max(10, rows.length + 3);
+  let h = `<thead><tr><th></th>${COLS.map(c => `<th class="${c[2]}">${c[1]}</th>`).join('')}</tr></thead><tbody>`;
+  for (let i = 0; i < n; i++) h += rowMarkup(i, rows[i] || {});
+  return h + '</tbody>';
+}
+function rowMarkup(i, v){
+  return `<tr><td class="n">${i+1}</td>${COLS.map(c => `<td><input class="${c[2]}" data-k="${c[0]}" value="${esc(v[c[0]] ?? '')}" ${['monthly','since'].includes(c[0]) || c[0].startsWith('m') && c[0] !== 'monthly' ? 'inputmode="numeric"' : ''}></td>`).join('')}</tr>`;
+}
+function readGrid(){
+  return [...document.querySelectorAll('#grid tbody tr')].map(tr => {
+    const o = {}; tr.querySelectorAll('input').forEach(i => o[i.dataset.k] = i.value.trim()); return o;
+  }).filter(o => Object.values(o).some(Boolean));
+}
+function addRows(k = 10){
+  const tb = $('#grid tbody'); const start = tb.children.length;
+  for (let i = 0; i < k; i++) tb.insertAdjacentHTML('beforeend', rowMarkup(start + i, {}));
+  wireGrid();
+}
+function updateCount(){
+  const rows = readGrid(); const bad = rows.filter(r => !r.name).length;
+  $('#gridCount').textContent = rows.length ? `${rows.length} households${bad ? ` · ${bad} without a name` : ''}` : '';
+  document.querySelectorAll('#grid input[data-k=phone]').forEach(i => i.classList.toggle('bad', !!i.value && phoneKey(i.value).length !== 10));
+}
+function wireGrid(){
+  $('#addRows').onclick = () => addRows();
+  $('#clearGrid').onclick = () => { if (confirm('Clear the table?')){ $('#grid').innerHTML = gridMarkup(); wireGrid(); } };
+  $('#save').onclick = saveGrid;
+  $('#xls').onchange = e => loadFile(e.target.files[0]);
+  const inputs = [...document.querySelectorAll('#grid input')];
+  inputs.forEach(inp => {
+    inp.oninput = updateCount;
+    inp.onkeydown = e => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const tr = inp.closest('tr'); let next = tr.nextElementSibling;
+      if (!next){ addRows(5); next = tr.nextElementSibling; }
+      next.querySelector(`input[data-k="${inp.dataset.k}"]`).focus();
+    };
+    inp.onpaste = e => {
+      const text = (e.clipboardData || window.clipboardData).getData('text');
+      if (!text.includes('\t') && !text.includes('\n')) return;
+      e.preventDefault();
+      const lines = text.replace(/\r/g, '').split('\n').filter(l => l.length);
+      let tr = inp.closest('tr'); const startCol = COLS.findIndex(c => c[0] === inp.dataset.k);
+      lines.forEach(line => {
+        if (!tr){ addRows(lines.length); tr = $('#grid tbody').lastElementChild; }
+        const cells = line.split('\t'); const ins = tr.querySelectorAll('input');
+        cells.forEach((v, j) => { const target = ins[startCol + j]; if (target) target.value = v.trim(); });
+        tr = tr.nextElementSibling;
+      });
+      wireGrid(); updateCount();
+    };
+  });
+  updateCount();
+}
+async function loadFile(f){
+  if (!f) return;
+  const wb = XLSX.read(await f.arrayBuffer());
+  const yearSheet = wb.SheetNames.find(n => /^\d{4}$/.test(n.trim())) || wb.SheetNames[0];
+  const grid = XLSX.utils.sheet_to_json(wb.Sheets[yearSheet], { header: 1, raw: false, defval: '' });
+  let start = grid.findIndex(r => String(r[0] || '').toLowerCase().includes('name')); start = start < 0 ? 0 : start + 1;
+  const rows = grid.slice(start).filter(r => String(r[0] || r[1] || '').trim()).map(r => {
+    const o = { name: r[0], phone: r[1], area: r[2], monthly: r[3], since: r[4], family: '' };
+    for (let m = 1; m <= 12; m++) o[`m${m}`] = r[4 + m] ?? '';
+    return o;
+  });
+  if (/^\d{4}$/.test(yearSheet.trim())) $('#year').value = yearSheet.trim();
+  $('#grid').innerHTML = gridMarkup(rows); wireGrid();
+  toast(`${rows.length} households loaded from sheet “${yearSheet}”. Check them, then Save.`);
+  $('#xls').value = '';
+}
+async function saveGrid(){
+  const rows = readGrid().filter(r => r.name);
+  if (!rows.length){ toast('Type at least one household first.'); return; }
+  const num = v => { const n = parseFloat(String(v).replace(/[₹,\s]/g, '')); return isFinite(n) ? n : null; };
+  const payload = rows.map(r => {
+    const paid = {}; for (let m = 1; m <= 12; m++){ const v = num(r[`m${m}`]); if (v && v > 0) paid[m] = v; }
+    return { name: r.name, phone: r.phone, area: r.area, monthly: num(r.monthly) ?? 0, since: num(r.since), paid,
+             family: String(r.family || '').split(',').map(s => s.trim()).filter(Boolean) };
+  });
+  const btn = $('#save'); btn.disabled = true; btn.textContent = 'Saving…';
+  const { data, error } = await db.rpc('staff_add_members', { p_masjid: SEL.masjid_id, p_year: +$('#year').value, p_rows: payload, p_request: SEL.id });
+  btn.disabled = false;
+  if (error){ btn.textContent = `Save to ${SEL.masjid_name}`; toast(error.message, 7000); return; }
+  toast(`Saved: ${data.added} new households, ${data.matched} already there, ${data.payments} payments, ${data.family} family members.`, 6000);
+  $('#grid').innerHTML = gridMarkup(); wireGrid();
+  await loadRequests(true);
+}
+
+// ── Masjids ────────────────────────────────────────────
+async function loadMasjids(){
+  const el = $('#vMasjids'); el.innerHTML = '<div class="empty">Loading…</div>';
+  const { data, error } = await db.rpc('staff_masjids');
+  if (error){ el.innerHTML = `<div class="empty">${esc(error.message)}</div>`; return; }
+  const m = data || [];
+  const totalHh = m.reduce((a, x) => a + Number(x.members), 0), totalFam = m.reduce((a, x) => a + Number(x.family), 0);
+  el.innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><b>${m.length}</b><span>masjids</span></div>
+      <div class="kpi"><b>${totalHh}</b><span>households</span></div>
+      <div class="kpi"><b>${totalHh + totalFam}</b><span>people</span></div>
+      <div class="kpi"><b>${m.filter(x => Number(x.members) === 0).length}</b><span>with no members yet</span></div>
+    </div>
+    <div class="panel" style="overflow:auto">
+      <table class="tbl">
+        <thead><tr><th>Masjid</th><th>Committee login</th><th>Phone</th><th>Households</th><th>People</th><th>Setup</th><th>Register</th><th>UPI</th><th>Joined</th><th></th></tr></thead>
+        <tbody>${m.map(x => {
+          const wa = waLink(x.phone, `Assalamu alaikum. This is SBNApps support for the Masjid Committee app at ${x.name_en}. `);
+          return `<tr>
+            <td><b>${esc(x.name_en)}</b></td>
+            <td class="muted">${esc(x.committee_email || '—')}</td>
+            <td>${esc(x.phone || '—')}</td>
+            <td>${x.members}</td><td>${Number(x.members) + Number(x.family)}</td>
+            <td>${x.setup_done ? '<span class="pill done">Done</span>' : '<span class="pill new">Not yet</span>'}</td>
+            <td>${x.last_request_status ? statusPill(x.last_request_status) : '<span class="muted">—</span>'}</td>
+            <td class="muted">${esc(x.upi_id || '—')}</td>
+            <td class="muted">${new Date(x.created_at).toLocaleDateString('en-IN')}</td>
+            <td>${wa ? `<a class="btn wa sm" target="_blank" rel="noopener" href="${wa}">WhatsApp</a>` : ''}</td></tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>`;
+}
+
+boot();
+</script>
+</body>
+</html>
