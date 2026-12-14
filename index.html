@@ -149,7 +149,7 @@
       <div class="panel" id="detail"><div class="empty">Pick a register on the left.</div></div>
     </div>
     <div id="vMasjids" hidden></div>
-    <div id="vChecks" hidden><div class="chips" id="ckChips" style="border:0;padding:0 0 12px"></div><div id="ckList"></div></div>
+    <div id="vChecks" hidden><div id="ckMissing"></div><div class="chips" id="ckChips" style="border:0;padding:0 0 12px"></div><div id="ckList"></div></div>
   </main>
 </div>
 
@@ -478,7 +478,32 @@ let CK = [], CKF = 'pending';
 const CKN = {fajr:'Fajr',dhuhr:'Zuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha'};
 const t12 = v => { if(!v) return '—'; const [h,m] = String(v).split(':').map(Number); if (isNaN(h)) return esc(v); return `${((h+11)%12)+1}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`; };
 const ckRule = r => { if(!r) return '—'; if(r.type==='fixed') return 'fixed '+r.time+(r.seasons&&r.seasons.length?' (seasonal)':''); return `${r.min} min ${r.type==='after_sunset'?'after sunset':'after adhan'}`+(r.round>1?`, round ${r.round}`:''); };
+async function loadMissing(){
+  const box = $('#ckMissing');
+  const { data, error } = await db.rpc('staff_board_missing');
+  if (error){ box.innerHTML = ''; return; }
+  const m = data || [];
+  if (!m.length){ box.innerHTML = '<div class="panel" style="padding:12px 14px;margin-bottom:12px">✓ Every masjid has sent a board photo.</div>'; return; }
+  box.innerHTML = `<div class="panel" style="padding:12px 14px;margin-bottom:12px">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <b>${m.length} masjid${m.length>1?'s':''} without a board photo</b>
+      <span class="muted" style="font-size:12px">${m.slice(0,6).map(x=>esc(x.name_en)).join(', ')}${m.length>6?'…':''}</span>
+      <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn sec sm" id="remC">Remind committees</button>
+        <button class="btn gold sm" id="remM">Remind committees + members</button>
+      </span>
+    </div>
+    <div class="muted" style="font-size:12px;margin-top:4px">Members can send the photo too if the committee hasn't. Their times go live only after you approve here.</div>
+  </div>`;
+  const send = async (withMembers) => {
+    if (!confirm(withMembers ? `Send a notification to the committee and all members of ${m.length} masjid(s)?` : `Send a notification to the committee of ${m.length} masjid(s)?`)) return;
+    const { data: n, error: e } = await db.rpc('staff_send_board_reminders', { p_include_members: withMembers });
+    toast(e ? 'Could not send. Try again.' : `Reminder sent to ${n} masjid(s).`);
+  };
+  $('#remC').onclick = () => send(false); $('#remM').onclick = () => send(true);
+}
 async function loadChecks(quiet){
+  loadMissing();
   if (!quiet) $('#ckList').innerHTML = '<div class="empty">Loading…</div>';
   const { data, error } = await db.rpc('staff_timing_proofs');
   if (error){ if (!quiet) $('#ckList').innerHTML = '<div class="empty">Could not load. Press ↻ to try again.</div>'; return; }
@@ -513,7 +538,8 @@ function renderChecks(){
     return `<div class="ck" data-id="${esc(r.id)}">
       <div><img data-path="${esc(r.photo_path)}" alt="Board photo"></div>
       <div>
-        <h2>${esc(r.masjid_name)} <span class="pill ${esc(r.status)}">${esc(r.status)}</span></h2>
+        <h2>${esc(r.masjid_name)} <span class="pill ${esc(r.status)}">${esc(r.status)}</span>${r.submitter_role==='member'?' <span class="pill" style="background:#EDE9FE;color:#5B21B6">Sent by a member</span>':''}</h2>
+        ${r.proposed && r.status==='pending' ? '<div class="mut" style="color:#5B21B6">Not live yet: these times are published only when you approve.</div>' : ''}
         <div class="mut">${esc(r.area||'')} · ${r.source==='committee'?'Committee':'Community'} · by ${esc(r.submitter_phone?'+'+r.submitter_phone:'—')} · ${esc(fmtDate(r.taken_at))}</div>
         <p style="margin:8px 0">${d==null?'<span class="far">No location with photo</span>':far?`<span class="far">Photo taken ${Math.round(d)} m from the masjid pin</span>`:`<span class="near">Photo taken at the masjid (${Math.round(d)} m)</span>`}
           ${r.accuracy_m!=null?`<span class="mut"> · GPS ±${Math.round(r.accuracy_m)} m</span>`:''}<br>
@@ -523,7 +549,7 @@ function renderChecks(){
           <div class="mut">Asr: ${ps.school==='standard'?'Standard':'Hanafi'} · Fajr/Isha: ${esc(ps.method||'—')}</div>
           <table>${Object.keys(CKN).map(k=>`<tr><td>${CKN[k]}</td><td>${esc(ckRule(j[k]))}</td></tr>`).join('')}</table></details>
         ${r.status==='pending' ? `<textarea rows="2" placeholder="Note for the masjid (shown in their notification), e.g. Asr on the board is 4:00, app shows 4:05"></textarea>
-          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="approved">✓ Times match the board</button><button class="btn sec" style="color:var(--red);border-color:var(--red)" data-a="rejected">✗ Reject</button></div>`
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="approved">${r.proposed ? '✓ Matches the board, publish' : '✓ Times match the board'}</button><button class="btn sec" style="color:var(--red);border-color:var(--red)" data-a="rejected">✗ Reject</button></div>`
           : (r.note ? `<p class="mut">Note sent: ${esc(r.note)}</p>` : '')}
       </div></div>`; }).join('');
   document.querySelectorAll('#ckList img').forEach(async im => {
