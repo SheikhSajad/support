@@ -538,7 +538,7 @@ function renderChecks(){
     return `<div class="ck" data-id="${esc(r.id)}">
       <div><img data-path="${esc(r.photo_path)}" alt="Board photo"></div>
       <div>
-        <h2>${esc(r.masjid_name)} <span class="pill ${esc(r.status)}">${esc(r.status)}</span>${r.submitter_role==='member'?' <span class="pill" style="background:#EDE9FE;color:#5B21B6">Sent by a member</span>':''}</h2>
+        <h2>${esc(r.masjid_name)} <span class="pill ${esc(r.status)}">${esc(r.status)}</span>${r.submitter_role==='member'?' <span class="pill" style="background:#EDE9FE;color:#5B21B6">Sent by a member</span>':r.submitter_role==='community'?' <span class="pill" style="background:#E0F2FE;color:#075985">Sent by a follower</span>':''}${r.new_masjid?' <span class="pill" style="background:#FEF3C7;color:#92400E">New masjid</span>':''}</h2>
         ${r.proposed && r.status==='pending' ? '<div class="mut" style="color:#5B21B6">Not live yet: these times are published only when you approve.</div>' : ''}
         <div class="mut">${esc(r.area||'')} · ${r.source==='committee'?'Committee':'Community'} · by ${esc(r.submitter_phone?'+'+r.submitter_phone:'—')} · ${esc(fmtDate(r.taken_at))}</div>
         <p style="margin:8px 0">${d==null?'<span class="far">No location with photo</span>':far?`<span class="far">Photo taken ${Math.round(d)} m from the masjid pin</span>`:`<span class="near">Photo taken at the masjid (${Math.round(d)} m)</span>`}
