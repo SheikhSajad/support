@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SBNApps Support · Masjid Committee</title>
+<title>SBNApps Support</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#065F46">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27%23065F46%27/%3E%3Cpath d=%27M5 13h14v9h-4v-4a3 3 0 0 0-6 0v4H5zM4 10h16v2H4z%27 fill=%27%23F2B705%27/%3E%3C/svg%3E">
+<link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -61,6 +61,16 @@
   .pill.new{background:var(--blue05);color:var(--blue)}.pill.prog{background:var(--gold05);color:var(--brown)}.pill.done{background:var(--em05);color:var(--em7)}
   .pill.late{background:var(--red05);color:var(--red)}.pill.wa{background:#E7F8EE;color:#13803F}
   .empty{padding:40px 20px;text-align:center;color:var(--mut)}
+  .ck{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  @media(max-width:800px){.ck{grid-template-columns:1fr}}
+  .ck img{width:100%;max-height:80vh;object-fit:contain;border-radius:12px;cursor:zoom-in;background:#0f172a;min-height:120px}
+  .ck h2{margin:0 0 4px;font-size:17px} .ck .mut{color:var(--mut);font-size:12px}
+  .ck table{border-collapse:collapse;width:100%;margin-top:6px} .ck td{padding:4px 6px;border-bottom:1px solid var(--line);font-size:13px}
+  .ck textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px}
+  .pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:800}
+  .pill.pending{background:#FEF3C7;color:#92400E}.pill.approved{background:var(--em05);color:var(--em7)}.pill.rejected{background:#FEE2E2;color:var(--red)}
+  .far{color:var(--red);font-weight:700}.near{color:var(--em7);font-weight:700}
+  .nbadge{background:var(--gold);color:#fff;border-radius:99px;padding:0 6px;font-size:11px;margin-left:4px}
   .detail{padding:18px}
   .dh{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
   .dh h2{margin:0;font-size:20px}
@@ -113,7 +123,7 @@
   <form class="box" id="loginForm">
     <div class="tile"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2c-.6 1.6-2 2.6-2 4.2 0 .9.6 1.6 1.4 1.8V9H6.5C6.5 6.5 9 4.6 12 2zm0 0c3 2.6 5.5 4.5 5.5 7H12.6V8c.8-.2 1.4-.9 1.4-1.8C14 4.6 12.6 3.6 12 2zM4 10h16v2H4zM5 13h14v9h-4v-4a3 3 0 0 0-6 0v4H5z"/></svg></div>
     <h1>SBNApps Support</h1>
-    <div class="muted">Masjid Committee — staff only</div>
+    <div class="muted">Staff only</div>
     <label for="em">Email</label>
     <input id="em" type="email" autocomplete="username" required>
     <label for="pw">Password</label>
@@ -127,7 +137,7 @@
 <div id="app" hidden>
   <header class="top">
     <div class="brand"><span class="tile"><svg width="17" height="17" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2c-.6 1.6-2 2.6-2 4.2 0 .9.6 1.6 1.4 1.8V9H6.5C6.5 6.5 9 4.6 12 2zm0 0c3 2.6 5.5 4.5 5.5 7H12.6V8c.8-.2 1.4-.9 1.4-1.8C14 4.6 12.6 3.6 12 2zM4 10h16v2H4zM5 13h14v9h-4v-4a3 3 0 0 0-6 0v4H5z"/></svg></span>Support</div>
-    <nav><button data-view="inbox" class="on">Registers</button><button data-view="masjids">Masjids</button></nav>
+    <nav><button data-view="inbox" class="on">Registers</button><button data-view="masjids">Masjids</button><button data-view="checks">Timing checks<span class="nbadge" id="ckBadge" hidden></span></button></nav>
     <div class="me"><span id="meName"></span><button id="refresh" title="Refresh">↻</button><button id="logout">Sign out</button></div>
   </header>
   <main>
@@ -139,6 +149,7 @@
       <div class="panel" id="detail"><div class="empty">Pick a register on the left.</div></div>
     </div>
     <div id="vMasjids" hidden></div>
+    <div id="vChecks" hidden><div class="chips" id="ckChips" style="border:0;padding:0 0 12px"></div><div id="ckList"></div></div>
   </main>
 </div>
 
@@ -149,7 +160,9 @@
 <script>
 const SB = 'https://ryolwbifazhxyzmkuala.supabase.co';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ5b2x3YmlmYXpoeHl6bWt1YWxhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1OTkzMjEsImV4cCI6MjA4OTE3NTMyMX0.D7ND55aI6nodLOVZFBEu8z7jhIR1lWydG0uLKc48JKw';
-const db = supabase.createClient(SB, KEY);
+const db = supabase.createClient(SB, KEY, { auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true } });
+// clear any session left in localStorage by older versions of this page
+try { Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k)); } catch (_) {}
 const $ = s => document.querySelector(s);
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -168,32 +181,49 @@ async function boot(){
   const { data: ok, error } = await db.rpc('is_staff');
   if (error || !ok){
     $('#login').hidden = false; $('#app').hidden = true;
-    $('#loginErr').textContent = error
-      ? 'Run sql/support_dashboard.sql in Supabase first.\n' + error.message
-      : `${session.user.email} is not on the staff list.\nIn Supabase SQL Editor run:\ninsert into staff (user_id, name) values ('${session.user.id}', 'Name');`;
-    await db.auth.signOut();
+    $('#loginErr').textContent = error ? 'Could not sign in. Try again.' : 'This account does not have access.';
+    await db.auth.signOut({ scope: 'local' });
     return;
   }
   $('#login').hidden = true; $('#app').hidden = false;
   $('#meName').textContent = session.user.email;
   await loadRequests();
+  loadChecks(true);
+  const want = location.hash.slice(1);
+  if (want === 'checks' || want === 'masjids') document.querySelector(`header nav button[data-view="${want}"]`)?.click();
 }
 $('#loginForm').onsubmit = async e => {
   e.preventDefault(); $('#loginErr').textContent = '';
   const { error } = await db.auth.signInWithPassword({ email: $('#em').value.trim(), password: $('#pw').value });
-  if (error){ $('#loginErr').textContent = error.message; return; }
+  if (error){ $('#loginErr').textContent = 'Wrong email or password.'; return; }
   boot();
 };
-$('#logout').onclick = async () => { await db.auth.signOut(); location.reload(); };
-$('#refresh').onclick = () => (view === 'inbox' ? loadRequests(true) : loadMasjids());
+async function signOutEverywhere(){
+  try { await db.auth.signOut({ scope: 'global' }); } catch (_) {}
+  try { await db.auth.signOut({ scope: 'local' }); } catch (_) {}
+  for (const st of [window.sessionStorage, window.localStorage]) {
+    try { Object.keys(st).filter(k => k.startsWith('sb-')).forEach(k => st.removeItem(k)); } catch (_) {}
+  }
+  location.replace(location.pathname);
+}
+$('#logout').onclick = signOutEverywhere;
+// sign out after 30 minutes without activity
+let idleT; const IDLE_MS = 30 * 60 * 1000;
+const bumpIdle = () => { clearTimeout(idleT); idleT = setTimeout(() => { if (!$('#app').hidden) signOutEverywhere(); }, IDLE_MS); };
+['click','keydown','mousemove','touchstart','scroll'].forEach(ev => addEventListener(ev, bumpIdle, { passive: true }));
+bumpIdle();
+db.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT' && !$('#app').hidden) location.replace(location.pathname); });
+$('#refresh').onclick = () => (view === 'inbox' ? loadRequests(true) : view === 'checks' ? loadChecks() : loadMasjids());
 
 // ── Views ──────────────────────────────────────────────
 let view = 'inbox';
 document.querySelectorAll('header nav button').forEach(b => b.onclick = () => {
   view = b.dataset.view;
   document.querySelectorAll('header nav button').forEach(x => x.classList.toggle('on', x === b));
-  $('#vInbox').hidden = view !== 'inbox'; $('#vMasjids').hidden = view !== 'masjids';
+  $('#vInbox').hidden = view !== 'inbox'; $('#vMasjids').hidden = view !== 'masjids'; $('#vChecks').hidden = view !== 'checks';
   if (view === 'masjids') loadMasjids();
+  if (view === 'checks') loadChecks();
+  history.replaceState(null, '', view === 'inbox' ? location.pathname : '#' + view);
 });
 
 // ── Inbox ──────────────────────────────────────────────
@@ -413,7 +443,7 @@ async function saveGrid(){
 async function loadMasjids(){
   const el = $('#vMasjids'); el.innerHTML = '<div class="empty">Loading…</div>';
   const { data, error } = await db.rpc('staff_masjids');
-  if (error){ el.innerHTML = `<div class="empty">${esc(error.message)}</div>`; return; }
+  if (error){ el.innerHTML = '<div class="empty">Could not load. Press ↻ to try again.</div>'; return; }
   const m = data || [];
   const totalHh = m.reduce((a, x) => a + Number(x.members), 0), totalFam = m.reduce((a, x) => a + Number(x.family), 0);
   el.innerHTML = `
@@ -441,6 +471,75 @@ async function loadMasjids(){
         }).join('')}</tbody>
       </table>
     </div>`;
+}
+
+// ── Timing checks (board photo + location) ─────────────
+let CK = [], CKF = 'pending';
+const CKN = {fajr:'Fajr',dhuhr:'Zuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha'};
+const t12 = v => { if(!v) return '—'; const [h,m] = String(v).split(':').map(Number); if (isNaN(h)) return esc(v); return `${((h+11)%12)+1}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`; };
+const ckRule = r => { if(!r) return '—'; if(r.type==='fixed') return 'fixed '+r.time+(r.seasons&&r.seasons.length?' (seasonal)':''); return `${r.min} min ${r.type==='after_sunset'?'after sunset':'after adhan'}`+(r.round>1?`, round ${r.round}`:''); };
+async function loadChecks(quiet){
+  if (!quiet) $('#ckList').innerHTML = '<div class="empty">Loading…</div>';
+  const { data, error } = await db.rpc('staff_timing_proofs');
+  if (error){ if (!quiet) $('#ckList').innerHTML = '<div class="empty">Could not load. Press ↻ to try again.</div>'; return; }
+  CK = data || [];
+  const n = CK.filter(r => r.status === 'pending').length;
+  $('#ckBadge').hidden = !n; $('#ckBadge').textContent = n;
+  if (!quiet || view === 'checks') renderChecks();
+}
+function ckTimes(r){
+  const t = r.app_times || r.current_timings || {};
+  const day = new Date(r.app_times?.date ? r.app_times.date + 'T00:00' : r.taken_at).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+  const rows = Object.keys(CKN).map(k => { const x = t[k] || {}; return `<tr><td>${CKN[k]}</td><td class="mut">${t12(x.adhan)}</td><td><b style="font-size:15px">${t12(x.jamaat)}</b></td></tr>`; }).join('');
+  return `<div style="margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--em05)">
+    <div style="font-weight:800">What the app shows on ${day}</div>
+    <div class="mut" style="margin-bottom:4px">Compare each jamaat time with the board in the photo. Click the photo to zoom.</div>
+    <table><tr><td class="mut">Prayer</td><td class="mut">Adhan</td><td class="mut">Jamaat</td></tr>${rows}
+    <tr><td>Jumu'ah</td><td></td><td><b style="font-size:15px">${t12(t.jumuah || r.jumuah_time)}</b></td></tr>
+    ${t.sunset ? `<tr><td class="mut">Sunrise / sunset</td><td class="mut" colspan="2">${t12(t.sunrise)} / ${t12(t.sunset)}</td></tr>` : ''}</table>
+    ${r.app_times ? '' : '<div class="mut" style="margin-top:4px">Older submission: these are the times saved with the masjid.</div>'}</div>`;
+}
+function renderChecks(){
+  const cnt = s => CK.filter(r => s === 'all' || r.status === s).length;
+  $('#ckChips').innerHTML = [['pending','To check'],['approved','Approved'],['rejected','Rejected'],['all','All']]
+    .map(([k,l]) => `<button class="chip ${CKF===k?'on':''}" data-f="${k}">${l}<b>${cnt(k)}</b></button>`).join('');
+  document.querySelectorAll('#ckChips .chip').forEach(c => c.onclick = () => { CKF = c.dataset.f; renderChecks(); });
+  const rows = CK.filter(r => CKF === 'all' || r.status === CKF);
+  if (!rows.length){ $('#ckList').innerHTML = '<div class="empty">Nothing here.</div>'; return; }
+  $('#ckList').innerHTML = rows.map(r => {
+    const ps = r.prayer_settings || {}, j = ps.jamaat || {}, d = r.distance_m, far = d != null && d > 300;
+    const map = r.lat != null ? `https://www.google.com/maps?q=${r.lat},${r.lng}` : null;
+    const pin = r.pin_lat != null ? `https://www.google.com/maps?q=${r.pin_lat},${r.pin_lng}` : null;
+    return `<div class="ck" data-id="${esc(r.id)}">
+      <div><img data-path="${esc(r.photo_path)}" alt="Board photo"></div>
+      <div>
+        <h2>${esc(r.masjid_name)} <span class="pill ${esc(r.status)}">${esc(r.status)}</span></h2>
+        <div class="mut">${esc(r.area||'')} · ${r.source==='committee'?'Committee':'Community'} · by ${esc(r.submitter_phone?'+'+r.submitter_phone:'—')} · ${esc(fmtDate(r.taken_at))}</div>
+        <p style="margin:8px 0">${d==null?'<span class="far">No location with photo</span>':far?`<span class="far">Photo taken ${Math.round(d)} m from the masjid pin</span>`:`<span class="near">Photo taken at the masjid (${Math.round(d)} m)</span>`}
+          ${r.accuracy_m!=null?`<span class="mut"> · GPS ±${Math.round(r.accuracy_m)} m</span>`:''}<br>
+          ${map?`<a target="_blank" rel="noopener" href="${map}">Where the photo was taken</a>`:''}${pin?` · <a target="_blank" rel="noopener" href="${pin}">Masjid pin</a>`:''}</p>
+        ${ckTimes(r)}
+        <details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Rules the committee set</summary>
+          <div class="mut">Asr: ${ps.school==='standard'?'Standard':'Hanafi'} · Fajr/Isha: ${esc(ps.method||'—')}</div>
+          <table>${Object.keys(CKN).map(k=>`<tr><td>${CKN[k]}</td><td>${esc(ckRule(j[k]))}</td></tr>`).join('')}</table></details>
+        ${r.status==='pending' ? `<textarea rows="2" placeholder="Note for the masjid (shown in their notification), e.g. Asr on the board is 4:00, app shows 4:05"></textarea>
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-a="approved">✓ Times match the board</button><button class="btn sec" style="color:var(--red);border-color:var(--red)" data-a="rejected">✗ Reject</button></div>`
+          : (r.note ? `<p class="mut">Note sent: ${esc(r.note)}</p>` : '')}
+      </div></div>`; }).join('');
+  document.querySelectorAll('#ckList img').forEach(async im => {
+    const { data } = await db.storage.from('board-photos').createSignedUrl(im.dataset.path, 600);
+    if (data){ im.src = data.signedUrl; im.onclick = () => window.open(data.signedUrl, '_blank', 'noopener'); }
+  });
+  document.querySelectorAll('#ckList button[data-a]').forEach(b => b.onclick = async () => {
+    const card = b.closest('.ck'), note = card.querySelector('textarea')?.value.trim() || null;
+    if (b.dataset.a === 'rejected' && !note){ toast('Write a note so the masjid knows what to fix.'); card.querySelector('textarea').focus(); return; }
+    b.disabled = true;
+    const { data: { user } } = await db.auth.getUser();
+    const { error } = await db.from('timing_proofs').update({ status: b.dataset.a, note, checked_by: user.id, checked_at: new Date().toISOString() }).eq('id', card.dataset.id);
+    if (error){ toast(error.message); b.disabled = false; return; }
+    toast(b.dataset.a === 'approved' ? 'Approved. The masjid has been notified.' : 'Rejected. The masjid has been notified with your note.');
+    loadChecks();
+  });
 }
 
 boot();
