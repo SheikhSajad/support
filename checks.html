@@ -17,7 +17,7 @@
   .chip.on{background:var(--em05);border-color:var(--em7);color:var(--em8)}
   .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
   @media(max-width:800px){.card{grid-template-columns:1fr}}
-  .card img{width:100%;border-radius:12px;cursor:zoom-in;background:#0f172a;min-height:120px}
+  .card img{width:100%;max-height:80vh;object-fit:contain;border-radius:12px;cursor:zoom-in;background:#0f172a;min-height:120px}
   h2{margin:0 0 4px;font-size:17px} .mut{color:var(--mut);font-size:12px}
   .pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:800}
   .pending{background:#FEF3C7;color:#92400E}.approved{background:var(--em05);color:var(--em7)}.rejected{background:#FEE2E2;color:var(--red)}
@@ -44,6 +44,20 @@ let ROWS=[], F='pending';
 const NAMES={fajr:'Fajr',dhuhr:'Zuhr',asr:'Asr',maghrib:'Maghrib',isha:'Isha'};
 function rule(r){ if(!r) return '—'; if(r.type==='fixed') return 'fixed '+r.time+(r.seasons&&r.seasons.length?' (seasonal)':'');
   const base=r.type==='after_sunset'?'after sunset':'after adhan'; return `${r.min} min ${base}`+(r.round>1?`, round ${r.round}`:''); }
+function t12(v){ if(!v) return '—'; const [h,m]=String(v).split(':').map(Number); if(isNaN(h)) return esc(v); return `${((h+11)%12)+1}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`; }
+function timesTable(r){
+  const t=r.app_times||r.current_timings||{};
+  const day=r.app_times?.date ? new Date(r.app_times.date+'T00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}) : new Date(r.taken_at).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+  const rows=Object.keys(NAMES).map(k=>{const x=t[k]||{};return `<tr><td>${NAMES[k]}</td><td class="mut">${t12(x.adhan)}</td><td><b style="font-size:15px">${t12(x.jamaat)}</b></td></tr>`;}).join('');
+  return `<div style="margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--em05)">
+    <div style="font-weight:800;margin-bottom:4px">What the app shows on ${day}</div>
+    <div class="mut" style="margin-bottom:6px">Compare each jamaat time with the board in the photo. Tap the photo to zoom.</div>
+    <table><tr><td class="mut">Prayer</td><td class="mut">Adhan</td><td class="mut">Jamaat</td></tr>${rows}
+    <tr><td>Jumu'ah</td><td></td><td><b style="font-size:15px">${t12(t.jumuah||r.jumuah_time)}</b></td></tr>
+    ${t.sunset?`<tr><td class="mut">Sunrise / sunset</td><td class="mut" colspan="2">${t12(t.sunrise)} / ${t12(t.sunset)}</td></tr>`:''}</table>
+    ${r.app_times?'':'<div class="mut" style="margin-top:4px">Older submission: these are the times saved with the masjid.</div>'}
+  </div>`;
+}
 async function load(){
   const {data:{session}}=await db.auth.getSession();
   if(!session){ $('#list').innerHTML='<div class="empty">Sign in on the <a href="./">Registers page</a> first, then come back.</div>'; return; }
@@ -70,8 +84,10 @@ function render(){
         <p>${d==null?'<span class="far">No location with photo</span>':far?`<span class="far">Photo taken ${Math.round(d)} m from the masjid pin</span>`:`<span class="near">Photo taken at the masjid (${Math.round(d)} m)</span>`}
           ${r.accuracy_m!=null?`<span class="mut"> · GPS ±${Math.round(r.accuracy_m)} m</span>`:''}<br>
           ${map?`<a target="_blank" rel="noopener" href="${map}">Where the photo was taken</a>`:''} ${pin?` · <a target="_blank" rel="noopener" href="${pin}">Masjid pin</a>`:''}</p>
+        ${timesTable(r)}
+        <details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Rules the committee set</summary>
         <div class="mut">Asr: ${ps.school==='standard'?'Standard':'Hanafi'} · Fajr/Isha: ${esc(ps.method||'—')}</div>
-        <table>${Object.keys(NAMES).map(k=>`<tr><td>${NAMES[k]}</td><td>${esc(rule(j[k]))}</td></tr>`).join('')}<tr><td>Jumu'ah</td><td>${esc(r.jumuah_time||'—')}</td></tr></table>
+        <table>${Object.keys(NAMES).map(k=>`<tr><td>${NAMES[k]}</td><td>${esc(rule(j[k]))}</td></tr>`).join('')}</table></details>
         ${r.status==='pending'?`<textarea placeholder="Note (optional, e.g. what was wrong)"></textarea>
           <div style="margin-top:8px"><button class="btn ok" data-a="approved">✓ Times match the board</button><button class="btn no" data-a="rejected">✗ Reject</button></div>`:(r.note?`<p class="mut">Note: ${esc(r.note)}</p>`:'')}
       </div></div>`;}).join('');
