@@ -515,11 +515,14 @@ async function loadChecks(quiet){
 function ckTimes(r){
   const t = r.app_times || r.current_timings || {};
   const day = new Date(r.app_times?.date ? r.app_times.date + 'T00:00' : r.taken_at).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
-  const rows = Object.keys(CKN).map(k => { const x = t[k] || {}; return `<tr><td>${CKN[k]}</td><td class="mut">${t12(x.adhan)}</td><td><b style="font-size:15px">${t12(x.jamaat)}</b></td></tr>`; }).join('');
+  const ai = t.ai_board || null;
+  const mark = (a, b) => !a || !b ? '<span class="mut">?</span>' : a === b ? '<b style="color:var(--em7)">✓</b>' : '<b style="color:var(--red)">✗</b>';
+  const rows = Object.keys(CKN).map(k => { const x = t[k] || {}; const b = ai && ai[k] || {}; return `<tr><td>${CKN[k]}</td><td class="mut">${t12(x.adhan)}</td><td><b style="font-size:15px">${t12(x.jamaat)}</b></td>${ai ? `<td>${t12(b.jamaat)} ${mark(x.jamaat, b.jamaat)}</td>` : ''}</tr>`; }).join('');
   return `<div style="margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--em05)">
     <div style="font-weight:800">What the app shows on ${day}</div>
     <div class="mut" style="margin-bottom:4px">Compare each jamaat time with the board in the photo. Click the photo to zoom.</div>
-    <table><tr><td class="mut">Prayer</td><td class="mut">Adhan</td><td class="mut">Jamaat</td></tr>${rows}
+    ${ai ? `<div class="mut" style="margin-bottom:4px">✨ AI read the board (${esc(ai.confidence||'')} confidence)${ai.notes ? ': ' + esc(ai.notes) : ''}</div>` : ''}
+    <table><tr><td class="mut">Prayer</td><td class="mut">Adhan</td><td class="mut">Jamaat (app)</td>${ai ? '<td class="mut">Board (AI)</td>' : ''}</tr>${rows}
     <tr><td>Jumu'ah</td><td></td><td><b style="font-size:15px">${t12(t.jumuah || r.jumuah_time)}</b></td></tr>
     ${t.sunset ? `<tr><td class="mut">Sunrise / sunset</td><td class="mut" colspan="2">${t12(t.sunrise)} / ${t12(t.sunset)}</td></tr>` : ''}</table>
     ${r.app_times ? '' : '<div class="mut" style="margin-top:4px">Older submission: these are the times saved with the masjid.</div>'}</div>`;
